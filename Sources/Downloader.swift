@@ -35,7 +35,7 @@ final class Downloader: NSObject, URLSessionDataDelegate {
         let part = destination.appendingPathExtension("part")
         let d = Downloader(size: size, progress: progress)
         defer { d.session.invalidateAndCancel() }
-        var index = 0, stuck = 0
+        var index = 0, stuck = 0, rejected = 0       // 连续没有进展的次数；来源给出错误内容或状态的次数
         while true {
             try Task.checkCancellation()
             let before = fileSize(part)
@@ -52,13 +52,16 @@ final class Downloader: NSObject, URLSessionDataDelegate {
             } catch {
                 try Task.checkCancellation()
                 if let e = d.writeError { throw e }                      // 磁盘满等，换源也没用
-                stuck = fileSize(part) > before ? 0 : stuck + 1
-                if stuck >= urls.count * 2 {
-                    if case Failure.checksum = error { throw error }
-                    throw Failure.unreachable(error.localizedDescription)
+                if error is Failure {
+                    rejected += 1
+                    if rejected >= urls.count * 2 { throw error }
+                } else {
+                    // 网络断了：逐渐拉长间隔，总共等约半分钟，扛过短暂掉线。
+                    stuck = fileSize(part) > before ? 0 : stuck + 1
+                    if stuck >= 8 { throw Failure.unreachable(error.localizedDescription) }
                 }
                 index += 1
-                try await Task.sleep(nanoseconds: UInt64(retryDelay * 1e9))
+                try await Task.sleep(nanoseconds: UInt64(retryDelay * Double(min(max(stuck, 1), 4)) * 1e9))
             }
         }
     }

@@ -24,6 +24,8 @@ f = dir.appendingPathComponent("4"); e = await get(["bad", "ok"], f); g = await 
 check(e == nil && g, "内容被改过：丢弃并换源")
 f = dir.appendingPathComponent("5"); e = await get(["bad"], f)
 if case Downloader.Failure.checksum? = e { check(!FileManager.default.fileExists(atPath: f.path), "一直校验失败：报错且不启用") } else { check(false, "一直校验失败：报错且不启用") }
+f = dir.appendingPathComponent("5b"); e = await get(["http://127.0.0.1:1/x"], f)
+if case Downloader.Failure.unreachable? = e { check(true, "一直连不上：最终报错，不会无限重试") } else { check(false, "一直连不上：最终报错，不会无限重试") }
 f = dir.appendingPathComponent("6"); try Data(repeating: 1, count: 500_000).write(to: f.appendingPathExtension("part"))
 e = await get(["norange"], f); g = await good(f)
 check(e == nil && g, "服务器不支持续传：从头下载")
