@@ -23,21 +23,22 @@ macOS 本地语音输入法：按住一个键说话，松开后文字出现在�
 
 ## 安装
 
-暂时需要自己编译。先安装 Xcode 命令行工具（`xcode-select --install`）和 `brew install cmake ninja`，然后：
+1. 从 [Releases](https://github.com/zjwbupt/ShengBi/releases/latest) 下载 `ShengBi-1.0.dmg`，打开后把 ShengBi 拖到 Applications
+2. 打开 ShengBi。安装包没有经过苹果公证，第一次会被拦下：到 系统设置 → 隐私与安全性，拉到最下面点“**仍要打开**”
+3. 选择并下载一个识别模型
+4. 允许使用**麦克风**，再到 系统设置 → 隐私与安全性 → **辅助功能** 里打开声笔（用来监听触发键和粘贴文字）
+
+更新版本后，可能需要在“辅助功能”里把声笔删掉重新添加一次。
+
+### 自己编译
+
+先安装 Xcode 命令行工具（`xcode-select --install`）和 `brew install cmake ninja`，然后：
 
 ```sh
 git clone https://github.com/zjwbupt/ShengBi.git
 cd ShengBi
 ./scripts/build.sh --install    # 首次会下载并编译 llama.cpp，之后安装到 /Applications 并启动
 ```
-
-第一次打开时：
-
-1. 选择并下载一个识别模型
-2. 允许使用**麦克风**
-3. 在 系统设置 → 隐私与安全性 → **辅助功能** 里打开声笔（用来监听触发键和粘贴文字）
-
-没有 Apple 开发者证书时会用临时签名，重新编译后需要重新授予辅助功能权限。
 
 ## 使用
 
