@@ -3,7 +3,10 @@
 set -euo pipefail
 cd "${0:A:h}/.."
 mkdir -p build vendor/llama/{lib,include}
-[[ -f build/llama.tgz ]] || curl -fL --retry 5 -o build/llama.tgz https://github.com/ggml-org/llama.cpp/archive/refs/tags/v1.2.0.tar.gz
+if [[ ! -f build/llama.tgz ]]; then      # 先下到临时名，中断后不会留下半个文件
+  curl -fL --retry 5 -o build/llama.tgz.part https://github.com/ggml-org/llama.cpp/archive/refs/tags/v1.2.0.tar.gz
+  mv build/llama.tgz.part build/llama.tgz
+fi
 echo "37b7738ab4410424bc0534720c39b9cfd0157f2ee99f971b2428f512c386f895  build/llama.tgz" | shasum -a 256 -c
 rm -rf build/llama; mkdir build/llama; tar xzf build/llama.tgz -C build/llama --strip-components 1
 B=build/llama/b
