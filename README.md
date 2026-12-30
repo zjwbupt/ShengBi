@@ -55,6 +55,8 @@ cd ShengBi
 
 ## 模型
 
+<img src="docs/models.png" width="500" alt="选择识别模型">
+
 | | 1.7B · 更准 | 0.6B · 更省 |
 | --- | --- | --- |
 | 下载 | 2.5 GB | 1.0 GB |

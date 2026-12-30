@@ -11,7 +11,7 @@ if [[ ! -f build/AppIcon.icns ]]; then
   iconutil -c icns build/AppIcon.iconset -o build/AppIcon.icns
 fi
 clang++ -std=c++17 -O2 -Wno-deprecated-declarations -mmacosx-version-min=14.0 -I $V/include -c Sources/QwenASR.cpp -o build/QwenASR.o
-swiftc -O -swift-version 5 -parse-as-library -target arm64-apple-macos14.0 -suppress-warnings \
+swiftc -O -swift-version 5 -file-prefix-map "$PWD/=" -parse-as-library -target arm64-apple-macos14.0 -suppress-warnings \
   -import-objc-header Sources/Bridge.h Sources/*.swift build/QwenASR.o $V/lib/*.a -lc++ \
   -framework Metal -framework MetalKit -framework Accelerate -framework CryptoKit -o $A/Contents/MacOS/ShengBi
 cp Info.plist $A/Contents/; cp build/AppIcon.icns LICENSE THIRD_PARTY_NOTICES.txt $A/Contents/Resources/
